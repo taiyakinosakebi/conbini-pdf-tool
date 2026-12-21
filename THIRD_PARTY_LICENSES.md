@@ -58,3 +58,20 @@ PERFORMANCE OF THIS SOFTWARE.
 ## 5. PyInstaller (Build Tool / Bootloader)
 - **License**: GPL-2.0-or-later with Bootloader Exception
 - **Website**: https://pyinstaller.org/
+
+---
+
+## Web版（`web/vendor/`）同梱ライブラリ
+
+## 6. pdf-lib (v1.17.1)
+- **License**: MIT License
+- **Website**: https://pdf-lib.js.org/ / https://github.com/Hopding/pdf-lib
+
+## 7. PDF.js / pdfjs-dist (v4.8.69)
+- **License**: Apache License 2.0
+- **Website**: https://mozilla.github.io/pdf.js/ / https://github.com/mozilla/pdf.js
+
+## 8. JSZip (v3.10.1)
+- **License**: MIT License (or GPLv3)
+- **Website**: https://stuk.github.io/jszip/
+

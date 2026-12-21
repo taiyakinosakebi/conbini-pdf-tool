@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="description" content="複数の楽譜PDFをコンビニ印刷用に結合・両面用白紙挿入・簡易圧縮・自動分割。すべて端末内処理で安心。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="コンビニPDF" />
+  <title>コンビニ印刷用PDFツール</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./vendor/pdf-lib.min.js"></script>
+  <script defer src="./vendor/jszip.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-title-wrap">
+        <div class="app-logo" aria-hidden="true">PDF</div>
+        <div>
+          <h1 class="app-title">コンビニ印刷用PDFツール</h1>
+          <p class="app-subtitle">結合・両面用白紙挿入・簡易圧縮・自動分割（端末内だけで完結）</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="privacy-pill" title="ファイルは外部サーバーに一切送信されません">端末内処理</span>
+        <button type="button" id="openSettingsBtn" class="btn btn-secondary">詳細設定</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="workspace-grid">
+      <!-- 左ペイン: 曲リスト -->
+      <section class="card song-panel" aria-label="曲リスト">
+        <div class="card-head">
+          <h2 class="section-title">曲リスト（結合する順番）</h2>
+          <span id="songCountBadge" class="count-badge">0曲</span>
+        </div>
+
+        <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="PDFファイルを追加">
+          <input
+            type="file"
+            id="fileInput"
+            accept="application/pdf,.pdf"
+            multiple
+            hidden
+          />
+          <div class="drop-zone-icon" aria-hidden="true">+</div>
+          <div class="drop-zone-text">
+            <strong>PDFファイルを選択</strong> または ここにドラッグ＆ドロップ
+          </div>
+          <div class="drop-zone-sub">複数の楽譜PDFをまとめて追加できます（外部送信なし）</div>
+        </div>
+
+        <ul id="songList" class="song-list" aria-live="polite"></ul>
+
+        <div class="list-toolbar">
+          <button type="button" id="addMoreBtn" class="btn btn-secondary">＋ PDFを追加</button>
+          <button type="button" id="clearAllBtn" class="btn btn-danger" disabled>すべてクリア</button>
+        </div>
+      </section>
+
+      <!-- 右ペイン: 印刷・圧縮・実行 -->
+      <section class="controls-column" aria-label="印刷設定">
+        <!-- 1. コンビニ選択 -->
+        <div class="card">
+          <h2 class="section-title">1. コンビニ選択（上限プリセット）</h2>
+          <div class="segmented-group" role="radiogroup" aria-label="コンビニ選択">
+            <button type="button" class="seg-btn" data-store="seven">セブン-イレブン</button>
+            <button type="button" class="seg-btn" data-store="famima">ファミリーマート</button>
+            <button type="button" class="seg-btn" data-store="lawson">ローソン</button>
+          </div>
+          <div id="storeLimitBadge" class="limit-badge"></div>
+        </div>
+
+        <!-- 2. 印刷方式 -->
+        <div class="card">
+          <h2 class="section-title">2. 印刷方式</h2>
+          <div class="radio-stack">
+            <label class="radio-card">
+              <input type="radio" name="printMode" value="duplex" checked />
+              <div>
+                <div class="radio-title">両面印刷（おすすめ）</div>
+                <div class="radio-desc">奇数ページの曲の後ろに白紙を1ページ自動挿入し、次の曲が新しい紙の表から始まります</div>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="printMode" value="simplex" />
+              <div>
+                <div class="radio-title">片面印刷</div>
+                <div class="radio-desc">白紙の挿入は行いません</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. 簡易圧縮 -->
+        <div class="card">
+          <h2 class="section-title">3. 簡易圧縮（グレースケール・解像度低下・コントラスト強調）</h2>
+          <div class="field-row-2">
+            <label class="field">
+              <span class="field-label">圧縮モード</span>
+              <select id="compModeSelect">
+                <option value="auto">自動（上限超過時のみ・スキャン優先）</option>
+                <option value="off">圧縮しない</option>
+                <option value="always">常に圧縮する</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">圧縮の強さ</span>
+              <select id="compPresetSelect">
+                <option value="standard">標準（バランス）</option>
+                <option value="light">軽め（高画質）</option>
+                <option value="strong">強め（高圧縮）</option>
+                <option value="custom">カスタム</option>
+              </select>
+            </label>
+          </div>
+          <p id="compDetailText" class="muted-note"></p>
+        </div>
+
+        <!-- 4. 出力ファイル名 -->
+        <div class="card">
+          <h2 class="section-title">4. 出力ファイル名</h2>
+          <label class="field">
+            <span class="field-label">ファイル名（分割時は末尾に _01, _02 が付きます）</span>
+            <input type="text" id="outputPrefixInput" placeholder="conbini_print" />
+          </label>
+        </div>
+
+        <!-- 5. リアルタイム見込み -->
+        <div class="card preview-card">
+          <div id="previewSummary" class="preview-summary">合計: 0曲</div>
+          <div id="previewAction" class="preview-status muted">PDFファイルを追加すると、処理見込みを表示します。</div>
+        </div>
+
+        <!-- 実行ボタン＆進捗 -->
+        <button type="button" id="runBtn" class="btn btn-primary btn-run" disabled>
+          PDFを作成（結合・最適化・分割）
+        </button>
+
+        <div id="progressWrap" class="progress-wrap hidden" aria-live="polite">
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+          </div>
+          <div id="progressText" class="progress-text">準備中...</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 処理結果エリア -->
+    <section id="resultSection" class="card result-section hidden" aria-live="polite">
+      <div class="result-header">
+        <div>
+          <h2 id="resultTitle" class="section-title">作成完了</h2>
+          <p id="resultMeta" class="muted-note"></p>
+        </div>
+        <button type="button" id="downloadAllZipBtn" class="btn btn-primary hidden">
+          すべてZIPでまとめて保存
+        </button>
+      </div>
+      <div id="resultWarnings" class="warning-box hidden"></div>
+      <div id="resultList" class="result-list"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>すべてのPDF処理はお使いの端末のブラウザ内だけで実行されます。通信によるファイル送信はありません。</p>
+  </footer>
+
+  <!-- 詳細設定モーダル -->
+  <dialog id="settingsDialog" class="modal-dialog">
+    <form method="dialog" class="modal-content" id="settingsForm">
+      <div class="modal-head">
+        <h2>上限・圧縮の詳細設定</h2>
+        <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="stores" role="tab">コンビニ別上限</button>
+        <button type="button" class="tab-btn" data-tab="compression" role="tab">圧縮・出力の詳細</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- タブ1: コンビニ別上限 -->
+        <div id="tabStores" class="tab-panel">
+          <p class="muted-note">
+            店頭Wi-Fiアプリ（30MB上限）やA3用紙（30ページ上限）、仕様変更に合わせて上限値を調整できます。
+          </p>
+          <div id="storeSettingsContainer" class="store-settings-list"></div>
+        </div>
+
+        <!-- タブ2: 圧縮・出力の詳細 -->
+        <div id="tabCompression" class="tab-panel hidden">
+          <fieldset class="settings-group">
+            <legend>カスタム圧縮パラメータ（「カスタム」選択時に使用）</legend>
+            <div class="field-row-3">
+              <label class="field">
+                <span class="field-label">解像度 (DPI)</span>
+                <input type="number" id="setDpi" min="72" max="300" step="10" />
+              </label>
+              <label class="field">
+                <span class="field-label">コントラスト</span>
+                <input type="number" id="setContrast" min="1.0" max="2.5" step="0.05" />
+              </label>
+              <label class="field">
+                <span class="field-label">JPEG画質 (%)</span>
+                <input type="number" id="setQuality" min="30" max="95" step="5" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="settings-group">
+            <legend>楽譜向け最適化・判定オプション</legend>
+            <label class="check-row">
+              <input type="checkbox" id="setCleanWhiteBg" />
+              <span>スキャン楽譜の紙背景を白く整える（音符・五線をくっきり表示）</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="setProtectVector" />
+              <span>楽譜ソフト書き出しPDFを保護し、必要がなければ圧縮しない（推奨）</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="setTrailingBlank" />
+              <span>両面印刷時、ファイル末尾の曲が奇数ページでも後ろに白紙を入れる（通常OFF推奨）</span>
+            </label>
+            <label class="field" style="margin-top: 10px;">
+              <span class="field-label">1MBの上限判定基準</span>
+              <select id="setSizeUnitBase">
+                <option value="1000">安全側（1MB = 1,000KB / 上限ギリギリ超過を防止・推奨）</option>
+                <option value="1024">標準2進（1MB = 1,024KB / MiB基準）</option>
+              </select>
+            </label>
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" id="resetSettingsBtn" class="btn btn-secondary">初期値に戻す</button>
+        <div class="modal-foot-right">
+          <button type="button" id="cancelSettingsBtn" class="btn btn-secondary">キャンセル</button>
+          <button type="submit" id="saveSettingsBtn" class="btn btn-primary">設定を保存</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
