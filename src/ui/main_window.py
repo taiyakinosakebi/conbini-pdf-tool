@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -244,23 +245,25 @@ class MainWindow(QMainWindow):
         sc_head.addStretch()
         sc_layout.addLayout(sc_head)
 
-        store_btn_row = QHBoxLayout()
-        store_btn_row.setSpacing(6)
+        store_btn_grid = QGridLayout()
+        store_btn_grid.setSpacing(6)
         self.store_btn_group = QButtonGroup(self)
         self.store_buttons: dict[str, QPushButton] = {}
-        for store_id, label in (
+        store_defs = (
             ("seven", "セブン-イレブン"),
             ("famima", "ファミリーマート"),
             ("lawson", "ローソン"),
-        ):
+            ("printsmash", "PrintSmash"),
+        )
+        for i, (store_id, label) in enumerate(store_defs):
             btn = QPushButton(label)
             btn.setObjectName("StoreButton")
             btn.setCheckable(True)
             btn.clicked.connect(lambda _checked=False, sid=store_id: self._on_store_selected(sid))
             self.store_btn_group.addButton(btn)
             self.store_buttons[store_id] = btn
-            store_btn_row.addWidget(btn)
-        sc_layout.addLayout(store_btn_row)
+            store_btn_grid.addWidget(btn, i // 2, i % 2)
+        sc_layout.addLayout(store_btn_grid)
 
         self.store_limit_badge = QLabel("")
         self.store_limit_badge.setObjectName("LimitBadge")

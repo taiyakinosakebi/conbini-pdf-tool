@@ -46,10 +46,15 @@ def test_main_window_smoke_and_interactions(tmp_path: Path, monkeypatch) -> None
         win.simplex_radio.setChecked(True)
         assert "+白紙" not in win.preview_summary_lbl.text()
 
-        # コンビニ切替
+        # コンビニ・サービス切替
         win._on_store_selected("famima")
         assert "ファミリーマート" in win.store_limit_badge.text()
         assert "50ページ" in win.store_limit_badge.text()
+
+        win._on_store_selected("printsmash")
+        assert "PrintSmash" in win.store_limit_badge.text()
+        assert "30.0 MB" in win.store_limit_badge.text()
+        assert "200ページ" in win.store_limit_badge.text()
 
         # 順番入れ替え（下へ）
         win.song_list.item(0).setSelected(True)
@@ -61,6 +66,8 @@ def test_main_window_smoke_and_interactions(tmp_path: Path, monkeypatch) -> None
         dlg = SettingsDialog(win._config, parent=win)
         dlg._on_save()
         updated = dlg.updated_config()
-        assert updated.selected_store_id == "famima"
+        assert updated.selected_store_id == "printsmash"
+        assert updated.stores["printsmash"].max_size_mb == 30.0
+        assert updated.stores["printsmash"].max_pages == 200
     finally:
         win.close()

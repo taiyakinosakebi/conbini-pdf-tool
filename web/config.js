@@ -32,6 +32,14 @@ export function defaultStores() {
       limitBasis: "pages",
       note: "ネットワークプリント標準（10MB / B5〜B4は50ページ、A3は30ページ）。PrintSmashは30MBまで。",
     },
+    printsmash: {
+      id: "printsmash",
+      name: "PrintSmash",
+      maxSizeMb: 30.0,
+      maxPages: 200,
+      limitBasis: "pages",
+      note: "ファミマ・ローソン店頭Wi-Fiアプリ（1ファイル30MB / 200ページまで。1回の印刷上限は機種により30〜50ページのため、必要に応じ変更可）。",
+    },
   };
 }
 

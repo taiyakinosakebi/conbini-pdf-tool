@@ -42,6 +42,14 @@ def default_stores() -> dict[str, StorePreset]:
             limit_basis=LimitBasis.PAGES,
             note="ネットワークプリント標準（10MB / B5〜B4は50ページ、A3は30ページ）。PrintSmashは30MBまで。",
         ),
+        "printsmash": StorePreset(
+            id="printsmash",
+            name="PrintSmash",
+            max_size_mb=30.0,
+            max_pages=200,
+            limit_basis=LimitBasis.PAGES,
+            note="ファミマ・ローソン店頭Wi-Fiアプリ（1ファイル30MB / 200ページまで。1回の印刷上限は機種により30〜50ページのため、必要に応じ変更可）。",
+        ),
     }
 
 

@@ -519,9 +519,11 @@ async function downloadAllAsZip() {
 
 /* --- Settings Modal --- */
 
+const STORE_IDS = ["seven", "famima", "lawson", "printsmash"];
+
 function populateSettingsModal(cfg) {
   el.storeSettingsContainer.innerHTML = "";
-  for (const sid of ["seven", "famima", "lawson"]) {
+  for (const sid of STORE_IDS) {
     const st = cfg.stores[sid];
     const fs = document.createElement("fieldset");
     fs.className = "settings-group";
@@ -559,7 +561,7 @@ function populateSettingsModal(cfg) {
 }
 
 function saveSettingsFromModal() {
-  for (const sid of ["seven", "famima", "lawson"]) {
+  for (const sid of STORE_IDS) {
     const sizeInput = el.storeSettingsContainer.querySelector(
       `[data-store-field="${sid}:maxSizeMb"]`
     );

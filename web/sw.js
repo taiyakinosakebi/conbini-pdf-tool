@@ -1,4 +1,4 @@
-const CACHE_NAME = "conbini-pdf-tool-v2";
+const CACHE_NAME = "conbini-pdf-tool-v3";
 const ASSETS = [
   "./",
   "./index.html",

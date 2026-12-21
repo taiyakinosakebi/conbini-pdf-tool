@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QTabWidget,
     QVBoxLayout,
@@ -67,19 +68,23 @@ class SettingsDialog(QDialog):
         root.addLayout(btn_row)
 
     def _build_stores_tab(self) -> QWidget:
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setSpacing(10)
 
         info = QLabel(
-            "各コンビニのマルチコピー機／プリントサービスの上限値を設定できます。\n"
-            "公式仕様の変更や、店頭Wi-Fiアプリ（30MB上限）・A3用紙（30ページ上限）等に合わせて調整可能です。"
+            "各コンビニ・アプリの上限値を設定できます。\n"
+            "公式仕様の変更や、店頭Wi-Fiアプリ・A3用紙（30ページ上限）等に合わせて調整可能です。"
         )
         info.setObjectName("MutedText")
         info.setWordWrap(True)
         layout.addWidget(info)
 
-        for store_id in ("seven", "famima", "lawson"):
+        for store_id in ("seven", "famima", "lawson", "printsmash"):
             store = self._config.stores[store_id]
             box = QGroupBox(store.name)
             form = QFormLayout(box)
@@ -113,7 +118,8 @@ class SettingsDialog(QDialog):
             layout.addWidget(box)
 
         layout.addStretch()
-        return page
+        scroll.setWidget(page)
+        return scroll
 
     def _build_compression_tab(self) -> QWidget:
         page = QWidget()
