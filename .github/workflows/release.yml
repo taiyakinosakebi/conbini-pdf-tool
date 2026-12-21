@@ -30,7 +30,7 @@ jobs:
       - name: Run tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Build Windows executable
         shell: pwsh
@@ -60,7 +60,7 @@ jobs:
           Compress-Archive -Path ".\dist\ConbiniPdfTool" -DestinationPath $zipName -Force
           $hash = (Get-FileHash -Algorithm SHA256 $zipName).Hash
           "$hash  $zipName" | Out-File -FilePath "$zipName.sha256" -Encoding ascii
-          echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
+          "ZIP_NAME=$zipName" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4

@@ -27,4 +27,4 @@ jobs:
       - name: Run automated tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: pytest -v
+        run: python -m pytest -v
